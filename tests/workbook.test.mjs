@@ -46,3 +46,21 @@ test('mixed-case cells, anchored ranges and literal text', () => {
 test('cycles through mixed-case references still produce #CIRC!', () => {
   assert.equal(evaluate('A1\t=b1\nB1\t=A1\n'), 'A1\t#CIRC!\nB1\t#CIRC!\n');
 });
+
+test('names cannot borrow a cell value or create a false dependency', () => {
+  const rows = [
+    'A1\t12', 'B1\t=A1_total', 'C1\t=C1.label', 'D1\t=A1(2)',
+    'E1\t=A0', 'F1\t=A01', 'G1\t=A1000', 'H1\t=SUM($Z$999:$z$998)', 'Z999\t4'
+  ];
+  assert.equal(evaluate(rows.join('\n')),
+    'B1\t#NAME?\nC1\t#NAME?\nD1\t#NAME?\nE1\t#NAME?\nF1\t#NAME?\nG1\t#NAME?\nH1\t4\n');
+});
+
+test('unknown calls respect error order, lazy branches and real references', () => {
+  const rows = [
+    'A1\t=_xlfn.FOO(1/0)', 'B1\t=IF(FALSE,A1(7),8)',
+    'C1\t=1/0+A1_total', 'D1\t=UNKNOWN.FN(D1)', 'E1\t=TRUE.extra'
+  ];
+  assert.equal(evaluate(rows.join('\n')),
+    'A1\t#NAME?\nB1\t8\nC1\t#DIV/0!\nD1\t#CIRC!\nE1\t#NAME?\n');
+});
