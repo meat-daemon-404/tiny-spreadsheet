@@ -1,9 +1,9 @@
 import fs from'fs';
 const E=process.env,I=E.MAKEFUN_INPUT_DIR??'/input',O=E.MAKEFUN_OUTPUT_DIR??'/output';
 const D={e:0},V={e:1},Q={e:2},N={e:3},K={e:4},U={e:5},e=v=>v?.e>=0;
-const at=s=>[s.charCodeAt(0)-64,+s.slice(1)];
+const at=s=>[s.toUpperCase().charCodeAt(0)-64,+s.slice(1)];
 const G=['<=<>=','&','+-','*/','^'];
-function ps(s){const R=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?)|([A-Za-z]\w*)|(<>|<=|>=|[-+*/^&=<>%(),]))/gy;let T=[...s.matchAll(R)],i=0
+function ps(s){const R=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?)|([A-Z]\w*)|(<>|<=|>=|[-+*/^&=<>%(),]))/igy;let T=[...s.matchAll(R)],i=0
 const op=v=>T[i]?.[5]===v
 const cm=d=>{let a=un();while(op('%')){i++;a=['p',0,a]}for(let g;(g=G.findIndex(s=>s.includes(T[i]?.[5])))>=0&&g+1>=d;)a=['b',T[i++][5],a,cm(g+2)];return a};
 const pr=()=>{let t=T[i++];if(t[1]||t[2])return['l',t[1]?+t[1]:t[2].slice(1,-1).replaceAll('""','"')];
@@ -12,9 +12,9 @@ if(t[4]){let w=t[4].toUpperCase();if(op('(')){i++;let a=[];while(!op(')')){a.pus
 let z=cm(1);return++i,z};
 const un=()=>op('-')||op('+')?['u',T[i++][5],un()]:pr()
 return cm(1)}
-function wb(t){const M={},od=[],Fs=[];
-for(const L of t.split('\n')){if(!L)continue;const[r,s]=L.split('\t'),[c,w]=at(r),x={c,r:w,k:r};
-if(s[0]==='='){x.a=ps(s.slice(1));od.push(x),Fs.push(x)}else x.v=s[0]==="'"?s.slice(1):s==='TRUE'?!0:s==='FALSE'?!1:/^-?\d+(\.\d+)?$/.test(s)?+s:s;M[w*32+c]=x}
+function wb(t){const M={},Fs=[];
+for(const L of t.split(/\r?\n/)){if(!L)continue;const[r,s]=L.split('\t'),[c,w]=at(r),x={c,r:w,k:r};
+if(s[0]==='='){x.a=ps(s.slice(1));Fs.push(x)}else x.v=s[0]==="'"?s.slice(1):s==='TRUE'?!0:s==='FALSE'?!1:/^-?\d+(\.\d+)?$/.test(s)?+s:s;M[w*32+c]=x}
 const dp={};
 const wk=(n,o)=>{if(n[0]==='r'){const g=M[n[2]*32+n[1]];if(g&&g.a)o.add(g)}else if(n[0]==='g'){for(const g of Fs)if((g.c-n[1])*(n[3]-g.c)>=0&&(g.r-n[2])*(n[4]-g.r)>=0)o.add(g)}else if(n[0]==='b'){wk(n[2],o);wk(n[3],o)}else if(n[0]==='u'||n[0]==='p')wk(n[2],o);else if(n[0]==='f')for(const a of n[2])wk(a,o)};
 for(const f of Fs){const o=new Set();wk(f.a,o);dp[f.k]=[...o]}
@@ -65,5 +65,5 @@ if(k==='p'){const x=tn(ev(n[2]));return e(x)?x:x/100}
 if(k==='f'){const h=FN[n[1]];if(!h)return N;if(n[2].length>h[2]||n[2].length<h[1])return V;return h[0]?h[0](n[2]):h(n[2])}
 return bn2(n[1],ev(n[2]),ev(n[3]))}
 const fm=v=>e(v)?'#DIV/0! #VALUE! #REF! #NAME? #N/A #NUM! #CIRC!'.split(' ')[v.e]:v===v+''?JSON.stringify(v):v===null?'0':v===+v?''+(v||0):v?'TRUE':'FALSE';
-return od.map(x=>x.k+'\t'+fm(gv(x.c,x.r))+'\n').join('')}
+return Fs.map(x=>x.k+'\t'+fm(gv(x.c,x.r))+'\n').join('')}
 for(const i of fs.readdirSync(I))fs.mkdirSync(O+'/'+i,{recursive:true}),fs.writeFileSync(O+'/'+i+'/values.txt',wb(fs.readFileSync(I+'/'+i+'/workbook.txt','utf8')));
