@@ -3,7 +3,7 @@ const E=process.env,I=E.MAKEFUN_INPUT_DIR??'/input',O=E.MAKEFUN_OUTPUT_DIR??'/ou
 const D={e:0},V={e:1},Q={e:2},N={e:3},K={e:4},U={e:5},e=v=>v?.e>=0;
 const at=s=>[s.toUpperCase().charCodeAt(0)-64,+s.slice(1)];
 const G=['<=<>=','&','+-','*/','^'];
-function ps(s){const R=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?)|([A-Z]\w*)|(<>|<=|>=|[-+*/^&=<>%(),]))/igy;let T=[...s.matchAll(R)],i=0
+function ps(s){const R=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)(?![\w.(])|([A-Z_][\w.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/igy;let T=[...s.matchAll(R)],i=0
 const op=v=>T[i]?.[5]===v
 const cm=d=>{let a=un();while(op('%')){i++;a=['p',0,a]}for(let g;(g=G.findIndex(s=>s.includes(T[i]?.[5])))>=0&&g+1>=d;)a=['b',T[i++][5],a,cm(g+2)];return a};
 const pr=()=>{let t=T[i++];if(t[1]||t[2])return['l',t[1]?+t[1]:t[2].slice(1,-1).replaceAll('""','"')];
